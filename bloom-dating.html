@@ -1,0 +1,1810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom — Dating for Everyone</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d14;
+    --surface: #16161f;
+    --surface2: #1e1e2a;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0eef8;
+    --muted: #8b87a8;
+    --accent: #c084fc;
+    --accent2: #f472b6;
+    --accent3: #38bdf8;
+    --like: #4ade80;
+    --nope: #f87171;
+    --super: #fbbf24;
+    --pride1: #ff6b6b;
+    --pride2: #ffa94d;
+    --pride3: #ffd43b;
+    --pride4: #69db7c;
+    --pride5: #339af0;
+    --pride6: #845ef7;
+    --pride7: #f783ac;
+    --trans1: #74c0fc;
+    --trans2: #f783ac;
+    --radius: 20px;
+    --card-radius: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── LANDING ── */
+  #landing {
+    background: radial-gradient(ellipse at 30% 20%, rgba(192,132,252,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(244,114,182,0.12) 0%, transparent 50%),
+                var(--bg);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pride-bar {
+    position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg,
+      var(--pride1), var(--pride2), var(--pride3), var(--pride4),
+      var(--pride5), var(--pride6), var(--pride7));
+  }
+
+  .landing-inner { max-width: 520px; }
+
+  .bloom-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .tagline {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+  }
+
+  .pride-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 1.5rem 0 2.5rem;
+  }
+
+  .pride-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    animation: pulse 2s infinite alternate;
+  }
+  .pride-dots span:nth-child(1) { background: var(--pride1); animation-delay:0s; }
+  .pride-dots span:nth-child(2) { background: var(--pride2); animation-delay:.15s; }
+  .pride-dots span:nth-child(3) { background: var(--pride3); animation-delay:.3s; }
+  .pride-dots span:nth-child(4) { background: var(--pride4); animation-delay:.45s; }
+  .pride-dots span:nth-child(5) { background: var(--pride5); animation-delay:.6s; }
+  .pride-dots span:nth-child(6) { background: var(--pride6); animation-delay:.75s; }
+  .pride-dots span:nth-child(7) { background: var(--pride7); animation-delay:.9s; }
+
+  @keyframes pulse { 0%{transform:scale(1)} 100%{transform:scale(1.4)} }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 0.9rem 2rem;
+    border-radius: 50px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    width: 100%;
+    margin-bottom: 1rem;
+    font-size: 1.05rem;
+    padding: 1rem;
+    box-shadow: 0 8px 30px rgba(192,132,252,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(192,132,252,0.4); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    width: 100%;
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { background: var(--surface); }
+
+  .landing-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 2rem 0;
+  }
+
+  .feat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  .feat .feat-icon { font-size: 1.4rem; margin-bottom: 0.4rem; }
+  .feat .feat-title { font-weight: 600; color: var(--text); margin-bottom: 0.2rem; font-size: 0.9rem; }
+
+  /* ── SIGNUP ── */
+  #signup {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+
+  .signup-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--card-radius);
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .signup-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .signup-card p { color: var(--muted); margin-bottom: 1.8rem; font-size: 0.9rem; }
+
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--muted); margin-bottom: 0.5rem; }
+  .form-group input, .form-group select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface2); }
+
+  .phone-row { display: flex; gap: 8px; }
+  .phone-code {
+    width: 90px;
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 0.75rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+  }
+  .phone-code:focus { border-color: var(--accent); }
+
+  .char-count { font-size: 0.75rem; color: var(--muted); text-align: right; margin-top: 0.3rem; }
+
+  .orientation-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 0.5rem;
+  }
+
+  .ori-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 0.6rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.18s;
+    color: var(--muted);
+  }
+  .ori-chip:hover { border-color: var(--accent); color: var(--text); }
+  .ori-chip.selected { border-color: var(--accent); background: rgba(192,132,252,0.15); color: var(--text); }
+  .ori-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .disability-tags {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.5rem;
+  }
+  .dis-tag {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+    color: var(--muted);
+  }
+  .dis-tag:hover { border-color: var(--accent3); color: var(--text); }
+  .dis-tag.selected { border-color: var(--accent3); background: rgba(56,189,248,0.12); color: var(--text); }
+
+  .step-indicator {
+    display: flex; gap: 6px; margin-bottom: 1.8rem;
+  }
+  .step-dot {
+    height: 4px; border-radius: 2px; background: var(--surface2);
+    transition: all 0.3s;
+    flex: 1;
+  }
+  .step-dot.active { background: var(--accent); }
+  .step-dot.done { background: var(--accent2); }
+
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+
+  .otp-inputs { display: flex; gap: 10px; justify-content: center; margin: 1.2rem 0; }
+  .otp-input {
+    width: 52px; height: 60px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .otp-input:focus { border-color: var(--accent); }
+  .otp-note { font-size: 0.8rem; color: var(--muted); text-align: center; margin-bottom: 1rem; }
+
+  /* ── MAIN APP ── */
+  #app {
+    background: var(--bg);
+    flex-direction: column;
+  }
+
+  .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .app-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .nav-tabs {
+    display: flex;
+    background: var(--surface2);
+    border-radius: 50px;
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .nav-tab {
+    background: none;
+    border: none;
+    padding: 0.45rem 1rem;
+    border-radius: 50px;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-tab.active { background: var(--accent); color: white; }
+
+  .avatar-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    border: 2px solid var(--accent);
+  }
+  .avatar-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* ── SWIPE VIEW ── */
+  #view-swipe {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    position: relative;
+  }
+
+  .card-stack {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    height: 520px;
+  }
+
+  .profile-card {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--card-radius);
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    transition: transform 0.15s, box-shadow 0.15s;
+    background: var(--surface);
+  }
+
+  .profile-card:active { cursor: grabbing; }
+  .profile-card:nth-child(2) { transform: scale(0.96) translateY(12px); z-index: 1; }
+  .profile-card:nth-child(3) { transform: scale(0.92) translateY(24px); z-index: 0; }
+  .profile-card:first-child { z-index: 10; }
+
+  .card-image {
+    width: 100%;
+    height: 65%;
+    object-fit: cover;
+    display: block;
+    background: linear-gradient(135deg, #2a1f3d, #1a2a3d);
+    position: relative;
+  }
+
+  .card-image-placeholder {
+    width: 100%;
+    height: 65%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    background: var(--surface2);
+  }
+
+  .card-stamp {
+    position: absolute;
+    top: 1.5rem;
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    border: 4px solid;
+    border-radius: 8px;
+    padding: 0.3rem 0.8rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+    pointer-events: none;
+    transform: rotate(-15deg);
+  }
+
+  .card-stamp.like { left: 1.5rem; color: var(--like); border-color: var(--like); transform: rotate(-15deg); }
+  .card-stamp.nope { right: 1.5rem; color: var(--nope); border-color: var(--nope); transform: rotate(15deg); }
+
+  .card-info {
+    padding: 1.2rem;
+    height: 35%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  .card-age { color: var(--muted); font-size: 0.9rem; }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 0.4rem;
+  }
+
+  .tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    letter-spacing: 0.03em;
+  }
+
+  .tag-ori { background: rgba(192,132,252,0.2); color: var(--accent); }
+  .tag-dis { background: rgba(56,189,248,0.15); color: var(--accent3); }
+
+  .card-bio {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 0.5rem;
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  /* Action buttons */
+  .swipe-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.2rem;
+    justify-content: center;
+  }
+
+  .action-btn {
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+
+  .action-nope { width: 60px; height: 60px; background: var(--surface2); color: var(--nope); }
+  .action-like { width: 70px; height: 70px; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+  .action-super { width: 52px; height: 52px; background: var(--surface2); color: var(--super); }
+  .action-btn:hover { transform: scale(1.1); }
+
+  .match-toast {
+    position: fixed;
+    inset: 0;
+    background: rgba(13,13,20,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .match-toast.show { display: flex; animation: fadeIn 0.4s; }
+
+  @keyframes fadeIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+
+  .match-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .match-avatars {
+    display: flex;
+    gap: -20px;
+    margin: 1.5rem 0;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .match-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    border: 4px solid var(--accent);
+    font-size: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+  }
+
+  .match-heart { font-size: 2rem; margin: 0 0.5rem; }
+  .match-note { color: var(--muted); font-size: 0.9rem; margin-bottom: 2rem; }
+
+  /* ── CHAT ── */
+  #view-matches {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .matches-header {
+    padding: 1.2rem 1.5rem 0.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+  }
+
+  .matches-scroll {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .matches-scroll::-webkit-scrollbar { display: none; }
+
+  .match-bubble {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    min-width: 60px;
+  }
+
+  .match-bubble .mbubble-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    font-size: 1.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    position: relative;
+  }
+
+  .new-badge {
+    position: absolute;
+    top: -2px; right: -2px;
+    width: 14px; height: 14px;
+    background: var(--accent2);
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+
+  .match-bubble .mbubble-name { font-size: 0.72rem; color: var(--muted); }
+
+  .chat-list { padding: 0 1rem; }
+
+  .chat-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 4px;
+  }
+
+  .chat-row:hover { background: var(--surface); }
+
+  .chat-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    font-size: 1.6rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface2);
+    flex-shrink: 0;
+  }
+
+  .chat-info { flex: 1; }
+  .chat-info .chat-name { font-weight: 600; font-size: 0.95rem; }
+  .chat-info .chat-preview { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+  .chat-time { font-size: 0.75rem; color: var(--muted); }
+
+  /* ── CHAT WINDOW ── */
+  #chat-window {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: none;
+    flex-direction: column;
+    z-index: 100;
+  }
+  #chat-window.open { display: flex; }
+
+  .chat-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .chat-back {
+    background: none;
+    border: none;
+    color: var(--text);
+    font-size: 1.3rem;
+    cursor: pointer;
+    padding: 0.3rem;
+  }
+
+  .chat-header-info .name { font-weight: 600; }
+  .chat-header-info .status { font-size: 0.78rem; color: var(--like); }
+
+  .bumble-notice {
+    background: linear-gradient(135deg, rgba(251,191,36,0.15), rgba(251,191,36,0.05));
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 12px;
+    padding: 0.8rem 1.2rem;
+    margin: 1rem;
+    font-size: 0.82rem;
+    color: rgba(251,191,36,0.9);
+    text-align: center;
+  }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .msg {
+    max-width: 70%;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .msg.them {
+    background: var(--surface2);
+    border-bottom-left-radius: 4px;
+    align-self: flex-start;
+    color: var(--text);
+  }
+
+  .msg.me {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+    color: white;
+  }
+
+  .msg-time { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .msg.me .msg-time { text-align: right; }
+
+  .chat-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 1rem;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 0.8rem 1.2rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .chat-input:focus { border-color: var(--accent); }
+
+  .send-btn {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none;
+    color: white;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .send-btn:hover { transform: scale(1.1); }
+
+  /* ── PROFILE ── */
+  #view-profile {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+  }
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .my-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2.5rem;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .edit-avatar-btn {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 26px; height: 26px;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .my-info h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+  .my-info p { color: var(--muted); font-size: 0.85rem; margin-top: 2px; }
+
+  .profile-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .profile-section h3 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .settings-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  .settings-row:last-child { border-bottom: none; }
+  .settings-row .label { color: var(--muted); font-size: 0.85rem; }
+
+  /* Toggle */
+  .toggle {
+    width: 44px; height: 24px;
+    background: var(--surface2);
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: none;
+  }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--muted);
+    transition: all 0.2s;
+  }
+  .toggle.on { background: rgba(192,132,252,0.3); }
+  .toggle.on::after { left: 23px; background: var(--accent); }
+
+  .section-divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+  .accessibility-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .acc-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.8rem;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .acc-card:hover { border-color: var(--accent3); }
+  .acc-card.active { border-color: var(--accent3); background: rgba(56,189,248,0.1); }
+  .acc-card .acc-icon { font-size: 1.4rem; margin-bottom: 0.3rem; }
+  .acc-card .acc-label { font-size: 0.78rem; font-weight: 500; color: var(--muted); }
+
+  /* ── VIEWS ── */
+  .view { display: none; flex: 1; }
+  .view.active { display: flex; flex-direction: column; }
+
+  .empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem;
+    color: var(--muted);
+  }
+
+  .empty-state .es-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state h3 { color: var(--text); margin-bottom: 0.5rem; }
+
+  /* ── ACCESSIBILITY PANEL ── */
+  .a11y-panel {
+    position: fixed;
+    bottom: 0; right: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px 0 0 0;
+    padding: 1.2rem;
+    z-index: 50;
+    display: none;
+    width: 260px;
+    box-shadow: -4px -4px 30px rgba(0,0,0,0.4);
+  }
+
+  .a11y-panel.open { display: block; }
+  .a11y-panel h4 { font-size: 0.85rem; color: var(--accent3); margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .a11y-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .a11y-row:last-child { border-bottom: none; }
+
+  /* Font size controls */
+  .font-controls { display: flex; gap: 6px; }
+  .font-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 0.2rem 0.6rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+
+  .a11y-fab {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--accent3);
+    color: var(--accent3);
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 49;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(56,189,248,0.2);
+  }
+
+  .a11y-fab:hover { transform: scale(1.1); }
+
+  /* High contrast mode */
+  body.high-contrast {
+    --surface: #000;
+    --surface2: #111;
+    --text: #fff;
+    --muted: #ccc;
+    --border: rgba(255,255,255,0.3);
+    filter: contrast(1.2);
+  }
+
+  /* Large text mode */
+  body.large-text { font-size: 1.1rem; }
+
+  /* reduce motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+
+  body.reduce-motion *, body.reduce-motion *::before, body.reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .info-note {
+    background: rgba(192,132,252,0.08);
+    border: 1px solid rgba(192,132,252,0.2);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 1rem 0;
+    line-height: 1.5;
+  }
+
+  .section-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 0.6rem;
+    font-weight: 600;
+  }
+
+  @keyframes swipeLeft {
+    to { transform: translateX(-150%) rotate(-20deg); opacity: 0; }
+  }
+  @keyframes swipeRight {
+    to { transform: translateX(150%) rotate(20deg); opacity: 0; }
+  }
+  @keyframes swipeUp {
+    to { transform: translateY(-150%); opacity: 0; }
+  }
+
+  .swiping-left { animation: swipeLeft 0.4s forwards; }
+  .swiping-right { animation: swipeRight 0.4s forwards; }
+  .swiping-super { animation: swipeUp 0.4s forwards; }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    padding: 0.8rem 1.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .filter-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.18s;
+  }
+
+  .filter-chip.on { background: rgba(192,132,252,0.15); border-color: var(--accent); color: var(--accent); }
+
+  .progress-ring {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    position: relative;
+  }
+
+  .progress-ring svg { position: absolute; transform: rotate(-90deg); }
+
+  .swipe-tip {
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.8rem;
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+  }
+
+  .swipe-tip span { display: flex; align-items: center; gap: 4px; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="landing" class="screen active">
+  <div class="pride-bar"></div>
+  <div class="landing-inner">
+    <div class="bloom-logo">🌸 Bloom</div>
+    <div class="tagline">Dating for every body, every mind, every heart</div>
+    <div style="font-size:0.8rem;color:var(--muted);letter-spacing:0.08em;">INCLUSIVE · ACCESSIBLE · FREE</div>
+
+    <div class="pride-dots">
+      <span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+    </div>
+
+    <div class="landing-features">
+      <div class="feat">
+        <div class="feat-icon">♿</div>
+        <div class="feat-title">Disability-Friendly</div>
+        Visible & hidden disabilities welcomed
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🏳️‍🌈</div>
+        <div class="feat-title">All Orientations</div>
+        Full LGBTQ+ spectrum including ace & trans
+      </div>
+      <div class="feat">
+        <div class="feat-icon">💬</div>
+        <div class="feat-title">Safe Chat</div>
+        Women / non-binary make the first move
+      </div>
+      <div class="feat">
+        <div class="feat-icon">🔒</div>
+        <div class="feat-title">Free Forever</div>
+        Phone verified, no credit card ever
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="goTo('signup')">Create Free Account</button>
+    <button class="btn btn-secondary" onclick="goToApp()">Log In</button>
+
+    <p style="font-size:0.75rem;color:var(--muted);margin-top:1.5rem;line-height:1.6">
+      By joining Bloom you agree to our Terms of Service & Privacy Policy.<br>
+      Bloom is a safe space. Harassment or discrimination will result in immediate ban.
+    </p>
+  </div>
+</div>
+
+<!-- ══════════════ SIGNUP ══════════════ -->
+<div id="signup" class="screen">
+  <div style="padding:1rem 1.5rem;display:flex;align-items:center;gap:1rem;">
+    <button style="background:none;border:none;color:var(--muted);font-size:1.3rem;cursor:pointer;" onclick="goTo('landing')">←</button>
+    <span style="font-family:'Playfair Display',serif;font-size:1.2rem;">Join Bloom</span>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:1rem;">
+    <div class="signup-card">
+      <div class="step-indicator">
+        <div class="step-dot active" id="sdot1"></div>
+        <div class="step-dot" id="sdot2"></div>
+        <div class="step-dot" id="sdot3"></div>
+        <div class="step-dot" id="sdot4"></div>
+      </div>
+
+      <!-- Step 1: Phone -->
+      <div class="form-step active" id="step1">
+        <h2>Your number 📱</h2>
+        <p>We'll text you a code. No spam, we promise.</p>
+
+        <div class="form-group">
+          <label>Mobile Number</label>
+          <div class="phone-row">
+            <select class="phone-code">
+              <option>🇬🇧 +44</option>
+              <option>🇺🇸 +1</option>
+              <option>🇦🇺 +61</option>
+              <option>🇨🇦 +1</option>
+              <option>🇮🇪 +353</option>
+              <option>🇩🇪 +49</option>
+              <option>🇫🇷 +33</option>
+              <option>🇮🇳 +91</option>
+              <option>🇧🇷 +55</option>
+              <option>🇪🇸 +34</option>
+              <option>🌍 Other</option>
+            </select>
+            <input type="tel" placeholder="7911 123456" id="phoneInput">
+          </div>
+        </div>
+
+        <div class="info-note">
+          📍 Your number is <strong>never shown</strong> on your profile. Used only for verification & account recovery.
+        </div>
+
+        <button class="btn btn-primary" onclick="nextStep(2)">Send Verification Code</button>
+      </div>
+
+      <!-- Step 2: OTP -->
+      <div class="form-step" id="step2">
+        <h2>Verify ✅</h2>
+        <p class="otp-note">Enter the 6-digit code sent to your number. (Demo: use any digits)</p>
+        <div class="otp-inputs">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,0)">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,1)">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,2)">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,3)">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,4)">
+          <input type="text" class="otp-input" maxlength="1" oninput="otpMove(this,5)">
+        </div>
+        <button class="btn btn-primary" onclick="nextStep(3)">Verify & Continue</button>
+        <div style="text-align:center;margin-top:0.8rem;">
+          <span style="font-size:0.82rem;color:var(--muted);">Didn't get it? <span style="color:var(--accent);cursor:pointer;">Resend</span></span>
+        </div>
+      </div>
+
+      <!-- Step 3: Profile basics -->
+      <div class="form-step" id="step3">
+        <h2>Your Profile 🌸</h2>
+        <p>All fields are optional — share what you're comfortable with.</p>
+
+        <div class="form-group">
+          <label>Username (shown on your profile)</label>
+          <input type="text" id="usernameInput" maxlength="20" placeholder="up to 20 characters" oninput="countChars()">
+          <div class="char-count"><span id="charCount">0</span> / 20</div>
+        </div>
+
+        <div class="form-group">
+          <label>Date of birth</label>
+          <input type="date" id="dobInput">
+        </div>
+
+        <div class="form-group">
+          <label>Gender identity</label>
+          <select>
+            <option value="">Prefer not to say</option>
+            <option>Woman</option>
+            <option>Man</option>
+            <option>Non-binary</option>
+            <option>Transgender woman</option>
+            <option>Transgender man</option>
+            <option>Genderqueer</option>
+            <option>Genderfluid</option>
+            <option>Agender</option>
+            <option>Bigender</option>
+            <option>Two-Spirit</option>
+            <option>Pangender</option>
+            <option>Intersex</option>
+            <option>Gender non-conforming</option>
+            <option>Demigender</option>
+            <option>Other / Self-describe</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <div class="section-label">Sexual Orientation (select all that apply)</div>
+          <div class="orientation-grid">
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#ff6b6b,#845ef7)"></span>Gay / Lesbian</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#f783ac,#845ef7,#339af0)"></span>Bisexual</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#ff8c00,#ff6b6b,#ffffff,#ff6b6b,#ff8c00)"></span>Pansexual</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#000,#a0a0a0,#fff,#810081)"></span>Asexual / Ace</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#3d1a78,#fff,#3d1a78)"></span>Demisexual</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#3aa63f,#fff,#b57edc)"></span>Aromantic / Aro</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#74c0fc,#fff,#f783ac)"></span>Transgender</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#ff218c,#ffd800,#21b1ff)"></span>Straight / Hetero</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#ff76a4,#a50062)"></span>Queer</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#ffd800,#fff,#9c59d1,#000)"></span>Non-binary / NB</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:linear-gradient(135deg,#078d70,#26ceaa,#98e8c1,#fff,#7bade2,#5049cc,#3d1a78)"></span>Genderfluid</div>
+            <div class="ori-chip" onclick="toggleOri(this)"><span class="ori-dot" style="background:var(--muted)"></span>Prefer not to say</div>
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="nextStep(4)">Continue</button>
+      </div>
+
+      <!-- Step 4: Accessibility -->
+      <div class="form-step" id="step4">
+        <h2>About You 💙</h2>
+        <p>Share your access needs — only to help others understand how best to connect with you. All optional.</p>
+
+        <div class="section-label">Disabilities & Access Needs</div>
+        <div class="info-note">🔒 You control exactly what's visible. Hidden disabilities are always private by default.</div>
+        <div class="disability-tags">
+          <div class="dis-tag" onclick="toggleDis(this)">Wheelchair user</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Blind / Low vision</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Deaf / Hard of hearing</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Autism / ASD</div>
+          <div class="dis-tag" onclick="toggleDis(this)">ADHD</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Chronic pain</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Chronic fatigue</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Mental health condition</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Fibromyalgia</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Ehlers-Danlos</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Epilepsy</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Diabetes</div>
+          <div class="dis-tag" onclick="toggleDis(this)">MS</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Cerebral palsy</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Acquired brain injury</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Learning disability</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Limb difference</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Neurodivergent</div>
+          <div class="dis-tag" onclick="toggleDis(this)">PTSD / Trauma</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Prefer not to say</div>
+          <div class="dis-tag" onclick="toggleDis(this)">Other hidden disability</div>
+        </div>
+
+        <div class="form-group" style="margin-top:1.2rem;">
+          <label>Anything else you'd like people to know?</label>
+          <input type="text" placeholder="e.g. I communicate via AAC" maxlength="120">
+        </div>
+
+        <button class="btn btn-primary" onclick="goToApp()" style="margin-top:0.5rem;">🌸 Start Blooming!</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ MAIN APP ══════════════ -->
+<div id="app" class="screen">
+  <div class="app-header">
+    <span class="app-logo">🌸 Bloom</span>
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchView('swipe', this)">Discover</button>
+      <button class="nav-tab" onclick="switchView('matches', this)">Matches</button>
+      <button class="nav-tab" onclick="switchView('profile', this)">Profile</button>
+    </div>
+    <div class="avatar-btn" onclick="switchView('profile', document.querySelectorAll('.nav-tab')[2])">
+      <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1rem;">🌸</div>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="filter-bar" id="filterBar">
+    <div class="filter-chip on" onclick="toggleFilter(this)">All</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Ace/Aro</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Trans</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Non-binary</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Bisexual</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Pansexual</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Wheelchair users</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Neurodivergent</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Deaf / HoH</div>
+    <div class="filter-chip" onclick="toggleFilter(this)">Chronic illness</div>
+  </div>
+
+  <!-- ── SWIPE VIEW ── -->
+  <div class="view active" id="view-swipe">
+    <div id="view-swipe-inner" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;">
+      <div class="card-stack" id="cardStack">
+        <!-- Cards injected by JS -->
+      </div>
+      <div class="swipe-actions">
+        <button class="action-btn action-nope" onclick="swipeCard('left')" title="Pass" aria-label="Pass">✕</button>
+        <button class="action-btn action-like" onclick="swipeCard('right')" title="Like" aria-label="Like">♥</button>
+        <button class="action-btn action-super" onclick="swipeCard('super')" title="Super Like" aria-label="Super Like">★</button>
+      </div>
+      <div class="swipe-tip">
+        <span>← Pass</span>
+        <span>★ Super Like</span>
+        <span>Like →</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── MATCHES VIEW ── -->
+  <div class="view" id="view-matches">
+    <div class="matches-header">Your Matches 💜</div>
+
+    <div class="matches-scroll" id="matchesScroll">
+      <!-- Populated by JS -->
+    </div>
+
+    <div style="padding:0 1rem 0.5rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);">Messages</div>
+    <div class="chat-list" id="chatList">
+      <!-- Populated by JS -->
+    </div>
+  </div>
+
+  <!-- ── PROFILE VIEW ── -->
+  <div class="view" id="view-profile" style="overflow-y:auto;">
+    <div style="padding:1.5rem;">
+      <div class="profile-header">
+        <div class="my-avatar">
+          🌸
+          <div class="edit-avatar-btn">✏️</div>
+        </div>
+        <div class="my-info">
+          <h2 id="displayUsername">Blossom2024</h2>
+          <p>Member since today · Free account</p>
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;" id="myTags"></div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Accessibility Settings</h3>
+        <div class="accessibility-grid">
+          <div class="acc-card" onclick="toggleAcc(this,'high-contrast')">
+            <div class="acc-icon">🌗</div>
+            <div class="acc-label">High Contrast</div>
+          </div>
+          <div class="acc-card" onclick="toggleAcc(this,'large-text')">
+            <div class="acc-icon">🔡</div>
+            <div class="acc-label">Large Text</div>
+          </div>
+          <div class="acc-card" onclick="toggleAcc(this,'reduce-motion')">
+            <div class="acc-icon">🐢</div>
+            <div class="acc-label">Reduce Motion</div>
+          </div>
+          <div class="acc-card" onclick="toggleAcc(this,'screen-reader')">
+            <div class="acc-icon">🔊</div>
+            <div class="acc-label">Screen Reader Mode</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Privacy & Safety</h3>
+        <div class="settings-row">
+          <div>
+            <div>Hide disability info</div>
+            <div class="label">Only shown once you match</div>
+          </div>
+          <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div>Incognito mode</div>
+            <div class="label">Browse without being seen</div>
+          </div>
+          <button class="toggle" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div>Orientation visible</div>
+            <div class="label">Show on profile card</div>
+          </div>
+          <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div>Block & Report</div>
+            <div class="label">Manage blocked users</div>
+          </div>
+          <span style="color:var(--muted);font-size:0.85rem;">→</span>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Discovery Preferences</h3>
+        <div class="settings-row">
+          <div>Show me</div>
+          <select style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.4rem 0.6rem;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;">
+            <option>Everyone</option>
+            <option>Women</option>
+            <option>Men</option>
+            <option>Non-binary people</option>
+            <option>Trans people</option>
+            <option>Custom</option>
+          </select>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div>Match with disabilities only</div>
+            <div class="label">Connect with those who understand</div>
+          </div>
+          <button class="toggle" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="settings-row">
+          <div>Distance</div>
+          <div style="color:var(--muted);font-size:0.85rem;">25 miles</div>
+        </div>
+        <div class="settings-row">
+          <div>Age range</div>
+          <div style="color:var(--muted);font-size:0.85rem;">18 – 65</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <h3>Account</h3>
+        <div class="settings-row">
+          <div>Phone number</div>
+          <div style="color:var(--muted);font-size:0.85rem;">+44 *** *** 1234</div>
+        </div>
+        <div class="settings-row">
+          <div>Change username</div>
+          <span style="color:var(--muted);font-size:0.85rem;">→</span>
+        </div>
+        <div class="settings-row" style="cursor:pointer;" onclick="goTo('landing')">
+          <div style="color:var(--nope);">Log out</div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:1rem 0;font-size:0.75rem;color:var(--muted);">
+        Bloom v1.0 · Made with 🌸 for the disability & LGBTQ+ community<br>
+        <span style="color:var(--accent);cursor:pointer;">Report a problem</span> ·
+        <span style="color:var(--accent);cursor:pointer;">Privacy Policy</span> ·
+        <span style="color:var(--accent);cursor:pointer;">Terms</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── MATCH TOAST ── -->
+<div class="match-toast" id="matchToast">
+  <div style="font-size:3rem;margin-bottom:0.5rem;">🎉</div>
+  <div class="match-title">It's a Bloom!</div>
+  <div style="color:var(--muted);margin-bottom:1.5rem;">You both liked each other</div>
+  <div class="match-avatars">
+    <div class="match-avatar">🌸</div>
+    <div class="match-heart">💜</div>
+    <div class="match-avatar" id="matchedAvatar">🌷</div>
+  </div>
+  <div class="match-note" id="matchNote"></div>
+  <div style="display:flex;gap:1rem;width:100%;max-width:320px;">
+    <button class="btn btn-secondary" style="flex:1;" onclick="closeMatch()">Keep Swiping</button>
+    <button class="btn btn-primary" style="flex:1;" onclick="openMatchChat()">Say Hi 💬</button>
+  </div>
+</div>
+
+<!-- ── CHAT WINDOW ── -->
+<div id="chat-window">
+  <div class="chat-header">
+    <button class="chat-back" onclick="closeChat()">←</button>
+    <div class="chat-avatar" id="chatHeaderAvatar" style="width:36px;height:36px;font-size:1.2rem;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;"></div>
+    <div class="chat-header-info">
+      <div class="name" id="chatHeaderName"></div>
+      <div class="status">● Online</div>
+    </div>
+  </div>
+
+  <div class="bumble-notice" id="bumbleNotice">
+    🐝 <strong>Bloom feature:</strong> Women and non-binary people make the first move. You have 24h to say hi!
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="chat-input-row">
+    <input class="chat-input" id="chatInputField" placeholder="Type a message…" onkeypress="if(event.key==='Enter')sendMessage()">
+    <button class="send-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- ── ACCESSIBILITY FAB ── -->
+<button class="a11y-fab" onclick="toggleA11y()" aria-label="Accessibility options">♿</button>
+
+<div class="a11y-panel" id="a11yPanel">
+  <h4>♿ Accessibility</h4>
+  <div class="a11y-row">
+    <span>High contrast</span>
+    <button class="toggle" id="a11yContrast" onclick="toggleBodyClass('high-contrast','a11yContrast')"></button>
+  </div>
+  <div class="a11y-row">
+    <span>Large text</span>
+    <button class="toggle" id="a11yText" onclick="toggleBodyClass('large-text','a11yText')"></button>
+  </div>
+  <div class="a11y-row">
+    <span>Reduce motion</span>
+    <button class="toggle" id="a11yMotion" onclick="toggleBodyClass('reduce-motion','a11yMotion')"></button>
+  </div>
+  <div class="a11y-row">
+    <span>Font size</span>
+    <div class="font-controls">
+      <button class="font-btn" onclick="changeFontSize(-1)">A-</button>
+      <button class="font-btn" onclick="changeFontSize(1)">A+</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const profiles = [
+  { name: 'Jordan', age: 28, emoji: '🌷', orientation: 'Bisexual', disability: 'Chronic fatigue', bio: 'Avid reader, soft music lover and cat parent. Chronic fatigue means slow mornings — but the afternoons are golden.', color: '#845ef7' },
+  { name: 'Ren', age: 24, emoji: '🌻', orientation: 'Non-binary · Asexual', disability: 'Autism / ASD', bio: 'Special interests: trains, medieval history, sourdough bread. AAC user — text > calls please! ♥', color: '#fbbf24' },
+  { name: 'Cass', age: 31, emoji: '🌺', orientation: 'Trans woman · Lesbian', disability: 'ADHD', bio: 'Loud laugh, big heart. ADHD brain running at 300%. I\'ll forget to reply but I never forget to care.', color: '#f783ac' },
+  { name: 'River', age: 26, emoji: '🍀', orientation: 'Pansexual', disability: 'Wheelchair user', bio: 'Wheelchair user & marathon watcher. Accessibility reviewer on the side. Let\'s find an accessible coffee spot.', color: '#4ade80' },
+  { name: 'Sage', age: 30, emoji: '💜', orientation: 'Aromantic · Queer', disability: 'Fibromyalgia', bio: 'Looking for queerplatonic connection. Fibro fog means I\'m slow with replies — I\'m still thinking of you.', color: '#c084fc' },
+  { name: 'Blake', age: 22, emoji: '🌊', orientation: 'Demisexual', disability: 'Deaf / BSL user', bio: 'Deaf BSL user. Photography, vintage fashion and coastal walks. Video calls with captions preferred 💙', color: '#38bdf8' },
+  { name: 'Avery', age: 35, emoji: '🔥', orientation: 'Gay', disability: 'PTSD', bio: 'Therapy positive, trauma informed. Coffee shop writer. My PTSD doesn\'t define me — but it does explain my noise cancelling headphones.', color: '#f87171' },
+  { name: 'Kit', age: 27, emoji: '✨', orientation: 'Genderfluid · Bi', disability: 'Ehlers-Danlos', bio: 'EDS zebra 🦓 and chronic chaos gremlin. Hypermobility means I\'m flexible in every way but scheduling.', color: '#ffd43b' },
+];
+
+let cardIndex = 0;
+let currentMatchName = '';
+let currentMatchEmoji = '';
+let chatOpen = null;
+const matches = [];
+const chatLogs = {};
+
+function buildCards() {
+  const stack = document.getElementById('cardStack');
+  stack.innerHTML = '';
+  const visible = profiles.slice(cardIndex, cardIndex + 3).reverse();
+  visible.forEach((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'profile-card';
+    el.dataset.idx = cardIndex + (visible.length - 1 - i);
+    el.innerHTML = `
+      <div class="card-stamp like">BLOOM 💜</div>
+      <div class="card-stamp nope">PASS ✕</div>
+      <div class="card-image-placeholder" style="background:linear-gradient(135deg,${p.color}22,${p.color}44)">
+        <span style="font-size:6rem">${p.emoji}</span>
+      </div>
+      <div class="card-info">
+        <div>
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <div class="card-name">${p.name}</div>
+            <div class="card-age">${p.age}</div>
+          </div>
+          <div class="card-tags">
+            <span class="tag tag-ori">${p.orientation}</span>
+            <span class="tag tag-dis">♿ ${p.disability}</span>
+          </div>
+          <div class="card-bio">${p.bio}</div>
+        </div>
+      </div>`;
+    if (i === visible.length - 1) setupDrag(el);
+    stack.appendChild(el);
+  });
+}
+
+function setupDrag(card) {
+  let startX, startY, dx = 0, dy = 0, dragging = false;
+  const likeStamp = card.querySelector('.card-stamp.like');
+  const nopeStamp = card.querySelector('.card-stamp.nope');
+
+  function onStart(x, y) { startX = x; startY = y; dragging = true; }
+  function onMove(x, y) {
+    if (!dragging) return;
+    dx = x - startX; dy = y - startY;
+    card.style.transform = `translate(${dx}px,${dy}px) rotate(${dx * 0.05}deg)`;
+    if (dx > 30) { likeStamp.style.opacity = Math.min(dx / 80, 1); nopeStamp.style.opacity = 0; }
+    else if (dx < -30) { nopeStamp.style.opacity = Math.min(-dx / 80, 1); likeStamp.style.opacity = 0; }
+    else { likeStamp.style.opacity = 0; nopeStamp.style.opacity = 0; }
+  }
+  function onEnd() {
+    if (!dragging) return;
+    dragging = false;
+    if (dx > 80) triggerSwipe('right');
+    else if (dx < -80) triggerSwipe('left');
+    else { card.style.transform = ''; likeStamp.style.opacity = 0; nopeStamp.style.opacity = 0; }
+    dx = 0; dy = 0;
+  }
+
+  card.addEventListener('mousedown', e => onStart(e.clientX, e.clientY));
+  document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  document.addEventListener('mouseup', onEnd);
+  card.addEventListener('touchstart', e => onStart(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  card.addEventListener('touchmove', e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  card.addEventListener('touchend', onEnd);
+}
+
+function triggerSwipe(dir) {
+  const stack = document.getElementById('cardStack');
+  const top = stack.lastChild;
+  if (!top) return;
+  const cls = dir === 'right' ? 'swiping-right' : (dir === 'left' ? 'swiping-left' : 'swiping-super');
+  top.classList.add(cls);
+  const p = profiles[cardIndex];
+  cardIndex++;
+  setTimeout(() => {
+    if (dir === 'right' || dir === 'super') {
+      if (Math.random() > 0.4) {
+        addMatch(p);
+        showMatch(p);
+      } else { advanceCards(); }
+    } else { advanceCards(); }
+  }, 400);
+}
+
+function advanceCards() { if (cardIndex < profiles.length) buildCards(); else showEmpty(); }
+function showEmpty() {
+  document.getElementById('cardStack').innerHTML = `<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center;gap:1rem;color:var(--muted);"><div style="font-size:3rem">🌸</div><div style="color:var(--text);font-weight:600">You've seen everyone nearby!</div><div style="font-size:0.88rem">Expand your distance to discover more people.</div><button class="btn btn-primary" style="margin-top:1rem;width:auto;padding:0.7rem 2rem;" onclick="cardIndex=0;buildCards()">Start Over</button></div>`;
+}
+
+function swipeCard(dir) { triggerSwipe(dir); }
+
+function addMatch(p) {
+  if (matches.find(m => m.name === p.name)) return;
+  matches.unshift(p);
+  chatLogs[p.name] = [];
+  renderMatches();
+}
+
+function showMatch(p) {
+  currentMatchName = p.name;
+  currentMatchEmoji = p.emoji;
+  document.getElementById('matchedAvatar').textContent = p.emoji;
+  document.getElementById('matchNote').textContent = `You matched with ${p.name}!`;
+  document.getElementById('matchToast').classList.add('show');
+}
+
+function closeMatch() {
+  document.getElementById('matchToast').classList.remove('show');
+  advanceCards();
+}
+
+function openMatchChat() {
+  document.getElementById('matchToast').classList.remove('show');
+  const p = matches.find(m => m.name === currentMatchName);
+  if (p) openChat(p);
+}
+
+function renderMatches() {
+  const scroll = document.getElementById('matchesScroll');
+  const list = document.getElementById('chatList');
+  scroll.innerHTML = '';
+  list.innerHTML = '';
+
+  if (matches.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">💌</div><h3>No matches yet</h3><p>Start swiping to find your Bloom!</p></div>`;
+    return;
+  }
+
+  matches.forEach(p => {
+    const bub = document.createElement('div');
+    bub.className = 'match-bubble';
+    const lastMsg = chatLogs[p.name] && chatLogs[p.name].length > 0 ? chatLogs[p.name][chatLogs[p.name].length - 1].text : '';
+    bub.innerHTML = `<div class="mbubble-img">${p.emoji}<div class="new-badge"></div></div><div class="mbubble-name">${p.name}</div>`;
+    bub.onclick = () => openChat(p);
+    scroll.appendChild(bub);
+
+    const row = document.createElement('div');
+    row.className = 'chat-row';
+    row.innerHTML = `<div class="chat-avatar">${p.emoji}</div><div class="chat-info"><div class="chat-name">${p.name} <span style="font-size:0.72rem;background:rgba(192,132,252,0.15);color:var(--accent);padding:0.1rem 0.5rem;border-radius:50px;margin-left:4px;">${p.orientation.split(' ')[0]}</span></div><div class="chat-preview">${lastMsg || '🌸 You matched! Say hello!'}</div></div><div class="chat-time">now</div>`;
+    row.onclick = () => openChat(p);
+    list.appendChild(row);
+  });
+}
+
+function openChat(p) {
+  chatOpen = p;
+  document.getElementById('chatHeaderName').textContent = p.name;
+  document.getElementById('chatHeaderAvatar').textContent = p.emoji;
+  renderMessages(p);
+  document.getElementById('chat-window').classList.add('open');
+  document.getElementById('chatInputField').focus();
+}
+
+function closeChat() {
+  document.getElementById('chat-window').classList.remove('open');
+  renderMatches();
+}
+
+const botReplies = [
+  "That's so sweet to hear! 🌸",
+  "Haha yes!! I feel exactly the same way 💜",
+  "OMG tell me more!",
+  "I was just thinking about that actually 😊",
+  "Okay but now I really want to meet you in person",
+  "You're so easy to talk to! 🥺",
+  "Totally agree! Also side note, your vibe is immaculate",
+  "Accessibility first always! ♿💙",
+  "This is the best conversation I've had on any dating app ngl",
+];
+
+function sendMessage() {
+  const input = document.getElementById('chatInputField');
+  const text = input.value.trim();
+  if (!text || !chatOpen) return;
+  const time = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  chatLogs[chatOpen.name].push({ from: 'me', text, time });
+  input.value = '';
+  renderMessages(chatOpen);
+  setTimeout(() => {
+    const reply = botReplies[Math.floor(Math.random() * botReplies.length)];
+    chatLogs[chatOpen.name].push({ from: 'them', text: reply, time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) });
+    renderMessages(chatOpen);
+  }, 1000 + Math.random() * 1500);
+}
+
+function renderMessages(p) {
+  const el = document.getElementById('messages');
+  el.innerHTML = '';
+  (chatLogs[p.name] || []).forEach(m => {
+    const div = document.createElement('div');
+    div.className = `msg ${m.from}`;
+    div.innerHTML = `${m.text}<div class="msg-time">${m.time}</div>`;
+    el.appendChild(div);
+  });
+  el.scrollTop = el.scrollHeight;
+}
+
+// ── NAVIGATION ──
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goToApp() {
+  const username = document.getElementById('usernameInput')?.value || 'Blossom';
+  if (document.getElementById('displayUsername')) document.getElementById('displayUsername').textContent = username || 'Blossom';
+  goTo('app');
+  buildCards();
+  renderMatches();
+}
+
+function switchView(name, btn) {
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  const fb = document.getElementById('filterBar');
+  fb.style.display = name === 'swipe' ? 'flex' : 'none';
+}
+
+// ── SIGNUP STEPS ──
+let currentStep = 1;
+function nextStep(n) {
+  document.getElementById('step' + currentStep).classList.remove('active');
+  document.getElementById('sdot' + currentStep).classList.remove('active');
+  document.getElementById('sdot' + currentStep).classList.add('done');
+  currentStep = n;
+  if (n <= 4) {
+    document.getElementById('step' + n).classList.add('active');
+    document.getElementById('sdot' + n).classList.add('active');
+  }
+}
+
+function countChars() {
+  const val = document.getElementById('usernameInput').value;
+  document.getElementById('charCount').textContent = val.length;
+}
+
+function otpMove(el, idx) {
+  const inputs = document.querySelectorAll('.otp-input');
+  if (el.value.length === 1 && idx < 5) inputs[idx + 1].focus();
+}
+
+function toggleOri(el) { el.classList.toggle('selected'); }
+function toggleDis(el) { el.classList.toggle('selected'); }
+function toggleFilter(el) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ── ACCESSIBILITY ──
+function toggleA11y() { document.getElementById('a11yPanel').classList.toggle('open'); }
+function toggleBodyClass(cls, btnId) {
+  document.body.classList.toggle(cls);
+  document.getElementById(btnId).classList.toggle('on');
+}
+
+function toggleAcc(card, cls) {
+  card.classList.toggle('active');
+  document.body.classList.toggle(cls);
+}
+
+function changeFontSize(dir) {
+  const current = parseFloat(getComputedStyle(document.body).fontSize);
+  document.body.style.fontSize = (current + dir) + 'px';
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('filterBar').style.display = 'flex';
+});
+</script>
+</body>
+</html>
